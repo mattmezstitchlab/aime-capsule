@@ -1,0 +1,1 @@
+import{a as e,u as t}from"./index-CmCf_EUE.js";var n=t(),r=()=>(0,n.jsx)(e,{});export{r as component};

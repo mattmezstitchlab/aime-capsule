@@ -1,0 +1,462 @@
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-aime-architecture: #61E9C8;
+  --color-aime-intelligente: #50BFFF;
+  --color-aime-memoire: #B5A2FF;
+  --color-aime-ensemble: #F68BC9;
+  --color-aime-amber: #F59E0B;
+  --color-aime-danger: #EF4444;
+}
+
+:root {
+  /* AIME Founding Palette */
+  --aime-arch: #61E9C8;
+  --aime-intel: #50BFFF;
+  --aime-mem: #B5A2FF;
+  --aime-ens: #F68BC9;
+  --aime-amber: #E58517;
+  --aime-danger: #DC3545;
+  --aime-oxide: #B42318;
+
+  /* Light Theme — Warm Paper / Deep Ink (Swiss editorial) */
+  --canvas: #F6F3EE;
+  --canvas-radial-a: transparent;
+  --canvas-radial-b: transparent;
+  --canvas-radial-c: transparent;
+  --surface: #FFFFFF;
+  --surface-solid: #FFFFFF;
+  --surface-muted: #F0EDE7;
+  --border-subtle: rgba(22, 21, 19, 0.10);
+  --border-strong: rgba(22, 21, 19, 0.22);
+  --text-primary: #161513;
+  --text-secondary: #3F3A34;
+  --text-muted: #6B655E;
+  --ring-track: rgba(22, 21, 19, 0.08);
+  --ring-tick: rgba(22, 21, 19, 0.22);
+  --ring-tick-major: rgba(22, 21, 19, 0.65);
+  --rosace-stroke: rgba(22, 21, 19, 0.20);
+  --icon-bg: #FFFFFF;
+  --icon-stroke: #161513;
+  --lens-bg: rgba(255, 255, 255, 0.98);
+  --shadow-instrument: 0 8px 24px -12px rgba(22, 21, 19, 0.12);
+}
+
+.dark {
+  /* Dark Theme — Deep Celestial Obsidian with crisp contrast */
+  --canvas: #060A12;
+  --canvas-radial-a: rgba(80, 191, 255, 0.1);
+  --canvas-radial-b: rgba(181, 162, 255, 0.11);
+  --canvas-radial-c: rgba(246, 139, 201, 0.07);
+  --surface: rgba(12, 19, 32, 0.96);
+  --surface-solid: #0C1320;
+  --surface-muted: #162238;
+  --border-subtle: rgba(226, 232, 240, 0.13);
+  --border-strong: rgba(226, 232, 240, 0.28);
+  --text-primary: #F5F8FD;
+  --text-secondary: #C2CFE4;
+  --text-muted: #8FA2BF;
+  --ring-track: rgba(226, 232, 240, 0.085);
+  --ring-tick: rgba(226, 232, 240, 0.24);
+  --ring-tick-major: rgba(226, 232, 240, 0.72);
+  --rosace-stroke: rgba(241, 245, 251, 0.26);
+  --icon-bg: #0D1525;
+  --icon-stroke: #F1F5FB;
+  --lens-bg: rgba(9, 15, 27, 0.97);
+  --shadow-instrument: 0 16px 40px -20px rgba(0, 0, 0, 0.72);
+  --aime-amber: #FBBF24;
+  --aime-danger: #FB7185;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: "Outfit", system-ui, -apple-system, sans-serif;
+    background-color: var(--canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Écrans éditoriaux : défilement vertical naturel.
+     Seul l'application radiale (its own shell) verrouille le scroll. */
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: none;
+  }
+
+  .dark body {
+    letter-spacing: 0.01em;
+  }
+}
+
+.aime-canvas-bg {
+  background-color: var(--canvas);
+}
+
+.aime-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-instrument);
+}
+
+.aime-glass {
+  background-color: var(--surface);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-instrument);
+}
+
+.aime-zone-transition {
+  transition:
+    flex-basis 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    height 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    min-height 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 260ms ease;
+}
+
+.aime-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle pearlescent keyframes bound strictly to real engine states */
+@keyframes aimePulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes aimeDashFlow {
+  from {
+    stroke-dashoffset: 160;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes aimeOrbitBreath {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.aime-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aimePulse 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.aime-dash-flow {
+  animation: aimeDashFlow 2.8s linear infinite;
+}
+
+.aime-breath {
+  animation: aimeOrbitBreath 2.4s ease-in-out infinite;
+}
+
+.aime-transition-rotate {
+  transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Respect user reduced motion preference and manual toggle */
+@media (prefers-reduced-motion: reduce) {
+  .aime-pulse,
+  .aime-dash-flow,
+  .aime-breath {
+    animation: none !important;
+  }
+  .aime-transition-rotate {
+    transition-duration: 0ms !important;
+  }
+}
+
+.reduced-motion .aime-pulse,
+.reduced-motion .aime-dash-flow,
+.reduced-motion .aime-breath {
+  animation: none !important;
+}
+
+.reduced-motion .aime-transition-rotate {
+  transition-duration: 0ms !important;
+}
+
+/* Clean custom scrollbars inside drawers */
+.aime-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.aime-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.aime-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+/* Mobile safe area spacing */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+/* =====================================================================
+ * AIME — Concentric ring focus system (keyboard-accessible)
+ * ---------------------------------------------------------------------
+ * Replaces the previous rectangular blue outlines. Every interactive
+ * element shows concentric rings (inner halo -> solid ring -> outer halo)
+ * when it receives focus from the keyboard, never on mouse interaction.
+ * ===================================================================== */
+
+:root {
+  --aime-focus-outer: rgba(80, 191, 255, 0.32);
+  --aime-focus-ring: #50BFFF;
+  --aime-focus-sep: #F6F8FC;
+  --aime-focus-sep-dark: #060A12;
+}
+
+.dark {
+  --aime-focus-outer: rgba(80, 191, 255, 0.36);
+  --aime-focus-ring: #50BFFF;
+  --aime-focus-sep: #060A12;
+}
+
+/* Keyboard-only concentric focus ring — applied globally so unstyled
+   panels/buttons get a coherent treatment without per-button edits. */
+:focus-visible {
+  outline: none;
+}
+
+/* Buttons and links */
+.aime-focus-ring:focus-visible,
+button:focus-visible,
+a:focus-visible,
+[role="button"]:not(svg *):focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--aime-focus-sep),
+    0 0 0 4.5px var(--aime-focus-ring),
+    0 0 0 7.5px var(--aime-focus-outer);
+  transition: box-shadow 150ms ease;
+}
+
+/* Text inputs / textareas */
+.aime-focus-field:focus,
+.aime-focus-field:focus-visible {
+  outline: none;
+  border-color: var(--aime-focus-ring);
+  box-shadow:
+    0 0 0 2px var(--aime-focus-sep),
+    0 0 0 4.5px var(--aime-focus-ring),
+    0 0 0 7.5px var(--aime-focus-outer);
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}
+
+/* SVG interactive elements (rosace agents, crown, center, instruments) */
+.aime-svg-interactive {
+  outline: none;
+}
+.aime-svg-interactive .aime-concentric {
+  opacity: 0;
+  transition: opacity 140ms ease;
+  pointer-events: none;
+}
+.aime-svg-interactive:focus-visible > .aime-concentric {
+  opacity: 1;
+}
+.aime-svg-interactive:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:focus-visible,
+  .aime-focus-ring:focus-visible,
+  .aime-focus-field:focus,
+  .aime-focus-field:focus-visible,
+  .aime-svg-interactive .aime-concentric {
+    transition: none !important;
+  }
+}
+
+/* SVG interactive single-shape elements (instrument segments): concentric halos */
+.aime-svg-interactive:focus-visible {
+  outline: none;
+  filter:
+    drop-shadow(0 0 2px var(--aime-focus-ring))
+    drop-shadow(0 0 8px var(--aime-focus-outer));
+}
+
+/* =====================================================================
+ * Accessibilité — taille du texte (data-font-scale sur <html>)
+ * ===================================================================== */
+html[data-font-scale="2"] { font-size: 112.5%; }
+html[data-font-scale="3"] { font-size: 125%; }
+html[data-font-scale="4"] { font-size: 140%; }
+
+/* =====================================================================
+ * Réduction des animations — data-reduced-motion sur <html>
+ * ===================================================================== */
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =====================================================================
+ * Document AIME — A4, impression, distinctions réel/estimation/simulation
+ * ===================================================================== */
+.aime-document-shell {
+  background: var(--canvas);
+}
+.aime-document {
+  max-width: 100%;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 18mm 16mm;
+  }
+  @page aime-landscape { size: A4 landscape; }
+  .aime-document--landscape { page: aime-landscape; }
+  body {
+    background: #fff !important;
+  }
+  html, body {
+    background: #fff !important;
+  }
+  header:not(.aime-document-shell header),
+  footer,
+  nav,
+  .aime-no-print {
+    display: none !important;
+  }
+  .aime-document-shell {
+    background: #fff !important;
+  }
+  .aime-document h1 {
+    font-size: 28pt !important;
+    line-height: 1.1 !important;
+  }
+  .aime-document h2 { font-size: 18pt !important; }
+  .aime-document h3 { font-size: 13pt !important; }
+  .aime-document {
+    color: #111 !important;
+  }
+  .aime-document p, .aime-document li, .aime-document dd, .aime-document dt, .aime-document figcaption, .aime-document figure, .aime-document dl, .aime-document ol, .aime-document ul {
+    color: #222 !important;
+  }
+  .aime-document strong, .aime-document h1, .aime-document h2, .aime-document h3, .aime-document h4, .aime-document b {
+    color: #000 !important;
+  }
+  .aime-document img {
+    max-height: 80mm !important;
+    object-fit: cover !important;
+  }
+  .aime-document table, .aime-document td, .aime-document th {
+    border-color: #ccc !important;
+  }
+  .aime-document a[href]::after {
+    content: none !important;
+  }
+}
+
+/* Keep keyboard focus clear without rectangular outlines on SVG nodes. */
+.aime-svg-interactive, .aime-svg-interactive:focus, .aime-svg-interactive:focus-visible { box-shadow: none !important; }
+.aime-application-shell { --canvas-radial-a: rgba(97,233,200,.035); --canvas-radial-b: rgba(181,162,255,.045); --canvas-radial-c: rgba(246,139,201,.025); }
+.dark .aime-application-shell { --canvas: #090a0f; --surface-solid: #10121a; --surface: rgba(16,18,26,.96); --surface-muted:#191c27; }
+
+/* Product-like physical finish, without changing SVG geometry or hit areas. */
+.aime-header-options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px;background:#15161d;color:#f6f5f2}
+.aime-header-options button{min-height:44px;padding:7px 14px;border:1px solid #ffffff30;border-radius:999px;background:#20212a;font-size:13px;text-align:center}
+.aime-device-capsule{position:relative;gap:2px!important;padding:4px!important;border:1px solid #aaa49a!important;background:linear-gradient(145deg,#f6f4ef,#aeb3b9 35%,#e8e7e3 60%,#aeb0b6)!important;box-shadow:0 10px 24px #10121a20,inset 0 1px 1px #fff9}
+.dark .aime-device-capsule{background:linear-gradient(145deg,#9c988e,#393b42 35%,#77736d 60%,#22242c)!important;box-shadow:0 10px 24px #0006,inset 0 1px 1px #fff5}
+.aime-device-capsule > span[aria-hidden]{display:none}
+.aime-device-wing,.aime-device-core{background:linear-gradient(150deg,#ffffff,#e1e4e8)!important;color:#161922!important;box-shadow:inset 0 1px 2px #fff9;border:1px solid #ffffff55}
+.dark .aime-device-wing,.dark .aime-device-core{background:linear-gradient(150deg,#282a34,#101117)!important;color:#f6f5f2!important;border-color:#ffffff20}
+.aime-device-core{padding-inline:7px!important;min-width:50px!important;aspect-ratio:1;border-radius:50%!important}
+.aime-device-capsule button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #50bfff,0 0 10px #50bfff55}
+
+/* Studio inspector — a single quiet surface, sections and compact controls.
+   The workspace remains in-flow: the panel never overlays the radial dial. */
+.aime-inspector > .aime-surface {
+  border-radius: 16px;
+  box-shadow: none;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.dark .aime-inspector > .aime-surface {
+  background: #101119;
+  border-color: #ffffff19;
+  --surface-solid: #15171e;
+  --surface-muted: #1b1d25;
+  --border-subtle: #ffffff19;
+  --border-strong: #ffffff35;
+  --text-secondary: #c9cbd3;
+  --text-muted: #a4a8b5;
+}
+.aime-inspector-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+.aime-inspector-segment {
+  background: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+.aime-inspector-segment button {
+  min-height: 44px;
+  padding-inline: 5px;
+  font-size: .75rem;
+  border: 1px solid transparent;
+}
+.aime-inspector-segment button[aria-pressed=true] {
+  border-color: #72bdf58c;
+  background: #72bdf51f;
+  box-shadow: none;
+}
+.aime-inspector-metric { padding: 8px 0 6px; border-bottom: 1px solid var(--border-subtle); }
+.aime-inspector-value { font-size: 1.55rem; font-weight: 600; line-height: 1.4; margin: 3px 0 6px; }
+.aime-inspector-progress { height: 4px; background: var(--surface-muted); border-radius: 99px; overflow: hidden; }
+.aime-inspector-progress span { height: 100%; display: block; border-radius: inherit; }
+.aime-inspector-calculation { margin-top: 7px; color: var(--text-muted); font-size: .72rem; line-height: 1.5; }
+.aime-inspector-calculation summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.aime-inspector-calculation summary::after { content: '+'; margin-left: auto; }
+.aime-inspector-calculation[open] summary::after { content: '−'; }
+.aime-inspector-counts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+.aime-inspector-counts > div { background: var(--surface-muted); padding: 8px 4px; border-radius: 8px; text-align: center; }
+.aime-inspector-counts strong { display: block; font-size: 1.1rem; font-weight: 600; }
+.aime-inspector-counts span { font-size: .7rem; color: var(--text-secondary); }
+.aime-inspector-guest button, .aime-inspector-more { min-height: 44px; }
+.aime-inspector-more { width: 100%; border: 1px solid var(--border-subtle); border-radius: 8px; font-size: .75rem; }
+.aime-inspector .aime-scroll { scrollbar-width: thin; }

@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0b10">
+<title>AIME® — The Living Product Experience</title>
+<style>
+:root{
+  --bg:#0a0b10;
+  --panel:rgba(14,15,22,.82);
+  --panel-solid:#10121a;
+  --tx:#f5f2ec;
+  --mu:#9fa1ac;
+  --li:rgba(255,255,255,.11);
+  --li-hi:rgba(255,255,255,.28);
+  --ti:#c4bcb0;
+  --acc:linear-gradient(90deg,#7fe0dd,#72bdf5,#afa8f8,#e0a0dc);
+  --cyan:#7fe0dd;
+  --blue:#72bdf5;
+  --violet:#afa8f8;
+  --pink:#e0a0dc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100%}
+body.studio,body.eng{overflow:hidden;height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:rgba(255,255,255,.05);border:1px solid var(--li);border-radius:999px;padding:7px 13px;font-size:12px;transition:all .2s ease;white-space:nowrap}
+button:hover{border-color:var(--li-hi);background:rgba(255,255,255,.1)}
+button.on{background:var(--tx);color:#0a0b10;border-color:var(--tx);font-weight:500}
+button:disabled{opacity:.38;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+#gl{position:fixed;inset:0;z-index:0}
+#gl canvas{display:block;width:100%;height:100%;touch-action:none}
+body.story #gl canvas{touch-action:pan-y}
+
+#fallback{position:fixed;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:4vw}
+#fallback svg{width:min(960px,96vw);height:auto}
+.has3d #fallback{display:none}
+
+#notes{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;transition:opacity .25s}
+#notes span{position:absolute;left:0;top:0;white-space:nowrap;font-size:10px;letter-spacing:.06em;padding:4px 9px 4px 20px;background:linear-gradient(90deg,transparent 12px,rgba(10,11,16,.84) 12px);border:1px solid rgba(255,255,255,.08);border-left:0;border-radius:4px;backdrop-filter:blur(6px)}
+#notes span::before{content:"";position:absolute;left:0;top:50%;width:12px;height:1px;background:var(--blue)}
+
+/* Top Header */
+header{position:fixed;z-index:30;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 22px;background:linear-gradient(180deg,rgba(8,9,13,.88) 0%,rgba(8,9,13,.35) 65%,transparent 100%);pointer-events:none;transition:opacity .3s,transform .3s}
+header>*{pointer-events:auto}
+.brand{display:flex;flex-direction:column;gap:2px}
+.logo{display:flex;align-items:center;gap:8px;letter-spacing:.34em;font-weight:500;font-size:15px}
+.logo-dot{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px rgba(114,189,245,.8)}
+.tagline{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--mu);white-space:nowrap}
+header nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.hdr-btn{padding:6px 12px;font-size:11px;background:rgba(16,18,26,.7);backdrop-filter:blur(12px)}
+.hdr-btn.accent{background:linear-gradient(90deg,rgba(127,224,221,.16),rgba(175,168,248,.2));border-color:rgba(114,189,245,.45);color:#fff}
+
+/* Zen fullscreen hide UI */
+body.zen header,body.zen #story,body.zen #studio-ui,body.zen #story-bar,body.zen #notes{opacity:0;pointer-events:none}
+#zen-exit{position:fixed;z-index:60;top:16px;right:20px;display:none;background:rgba(14,15,22,.8);backdrop-filter:blur(12px);border:1px solid var(--li-hi);font-size:11px}
+body.zen #zen-exit{display:inline-flex;align-items:center;gap:6px}
+
+/* Living Story (Landing) */
+#story{position:relative;z-index:2;display:none}
+body.story #story{display:block}
+.ch{min-height:138vh;position:relative}
+.ch>div{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;padding:86px clamp(20px,5.5vw,76px) 52px;pointer-events:none}
+.ch>div>*{pointer-events:auto}
+.ch.H>div{justify-content:space-between;align-items:center;text-align:center;padding-bottom:76px}
+.ch.T>div{justify-content:space-between;align-items:center;text-align:center}
+.ch.L>div{justify-content:center;align-items:flex-start;text-align:left}
+.ch.L>div .copy{max-width:min(440px,38vw)}
+.ch.B>div{justify-content:flex-end;align-items:center;text-align:center;padding-bottom:78px}
+.eyebrow{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--blue);margin-bottom:10px;display:inline-flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:18px;height:1px;background:var(--acc);display:inline-block}
+h1,h2{font-weight:500;letter-spacing:-.04em;line-height:1.02;text-wrap:balance;text-shadow:0 8px 34px rgba(0,0,0,.72)}
+h1{font-size:clamp(40px,6.2vw,84px)}
+h2{font-size:clamp(32px,4.5vw,66px)}
+.lead{margin-top:14px;max-width:560px;color:#c9cbd3;font-size:clamp(14px,1.25vw,18px);line-height:1.52;text-shadow:0 4px 18px rgba(0,0,0,.85)}
+.sig{letter-spacing:.52em;font-size:clamp(15px,1.8vw,22px);color:var(--ti);margin-bottom:8px;opacity:.92}
+.sub-hint{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
+.cta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;justify-content:inherit}
+.cta{padding:11px 20px;background:var(--tx);color:#0a0b10;font-weight:600;font-size:13px;border-color:var(--tx)}
+.cta:hover{background:#fff;transform:translateY(-1px)}
+.cta.ghost{background:rgba(14,15,22,.62);color:var(--tx);border-color:var(--li-hi);backdrop-filter:blur(10px)}
+.skill-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;justify-content:inherit}
+.skill-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:11px;background:rgba(14,15,22,.72);border:1px solid var(--li);backdrop-filter:blur(10px);transition:all .2s}
+.skill-pill i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.skill-pill.on{border-color:var(--c,var(--blue));background:rgba(255,255,255,.12);color:#fff;box-shadow:0 0 16px color-mix(in srgb,var(--c,#72bdf5) 28%,transparent)}
+.combo-card{margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(14,15,22,.74);border:1px solid rgba(114,189,245,.28);backdrop-filter:blur(12px);max-width:460px;text-align:left}
+.combo-card b{font-size:13px;color:#fff;display:block;margin-bottom:4px}
+.combo-card span{font-size:12px;color:#bfc2cc;line-height:1.45}
+.tag{display:inline-block;font-size:9px;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(230,190,110,.45);color:#e6c48a;border-radius:999px;padding:2px 8px;margin-bottom:6px}
+.tag.ok{border-color:rgba(127,224,221,.5);color:var(--cyan)}
+.tag.live{border-color:rgba(114,189,245,.55);color:var(--blue)}
+.ch-dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:22;display:none;flex-direction:column;gap:8px}
+body.story .ch-dots{display:flex}
+.ch-dots button{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.22)}
+.ch-dots button.on{background:var(--tx);transform:scale(1.45);box-shadow:0 0 10px rgba(255,255,255,.6)}
+
+/* Intergenerational level bar in story */
+#story-bar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:25;display:none;align-items:center;gap:4px;padding:5px 7px;border-radius:999px;background:rgba(14,15,22,.82);border:1px solid var(--li);backdrop-filter:blur(16px);box-shadow:0 12px 36px rgba(0,0,0,.55);max-width:96vw;overflow-x:auto}
+body.story #story-bar{display:flex}
+#story-bar button{padding:6px 11px;font-size:11px;border-color:transparent;color:var(--mu)}
+#story-bar button.on{background:var(--tx);color:#0a0b10}
+#story-bar .sep{width:1px;height:16px;background:var(--li);margin:0 2px;flex:none}
+#speak-btn.speaking{border-color:var(--cyan);color:var(--cyan)}
+
+footer.story-foot{position:relative;z-index:2;padding:48px 6vw 104px;text-align:center;font-size:11px;line-height:1.7;color:#7e818c;background:linear-gradient(transparent,rgba(8,9,13,.96) 28%)}
+
+/* Studio & Engineering Overlay (matches Reference Image 2) */
+#studio-ui{position:fixed;inset:0;z-index:10;display:none;pointer-events:none}
+body.studio #studio-ui,body.eng #studio-ui{display:block}
+
+/* Right floating dark-glass control panel */
+#ctrl-panel{position:fixed;top:64px;right:18px;bottom:78px;width:278px;pointer-events:auto;background:var(--panel);border:1px solid var(--li);border-radius:16px;padding:14px;overflow-y:auto;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:14px}
+#ctrl-panel::-webkit-scrollbar{width:4px}
+#ctrl-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:4px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#8e919d;font-weight:600;margin-bottom:8px}
+.sec-h .meta{color:var(--blue);font-weight:500;letter-spacing:.1em}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(255,255,255,.04);padding:3px;border-radius:10px;border:1px solid var(--li)}
+.seg.c5{grid-template-columns:repeat(5,1fr)}
+.seg button{padding:6px 4px;font-size:11px;border:0;border-radius:7px;background:transparent;color:var(--mu)}
+.seg button.on{background:rgba(48,88,138,.45);border:1px solid rgba(114,189,245,.55);color:#fff}
+
+/* Toggle Switch */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--li);font-size:12px}
+.sw{position:relative;width:36px;height:20px;border-radius:999px;background:#262933;border:1px solid var(--li);padding:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:linear-gradient(90deg,#64d2d6,#8b9cf5,#d58ad6);border-color:transparent}
+.sw.on::after{transform:translateX(16px)}
+
+/* Finishes grid */
+.fin-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fin-btn{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:9px;font-size:10.5px;text-align:left;background:rgba(255,255,255,.03);border:1px solid var(--li)}
+.fin-btn.on{border-color:rgba(114,189,245,.65);background:rgba(114,189,245,.12);color:#fff}
+.swatch{width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,255,255,.35);flex:none}
+
+/* Skills grid */
+.sk-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sk-btn{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:9px;font-size:11px;text-align:left;background:rgba(255,255,255,.03);border:1px solid var(--li)}
+.sk-btn i{width:7px;height:7px;border-radius:50%;flex:none}
+.sk-btn.on{border-color:var(--c,var(--blue));background:rgba(255,255,255,.09);color:#fff;box-shadow:0 0 12px color-mix(in srgb,var(--c,#72bdf5) 26%,transparent)}
+
+/* Bottom dock (matches Image 2) */
+#dock{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:3px;padding:5px;border-radius:999px;background:var(--panel);border:1px solid var(--li);backdrop-filter:blur(22px);box-shadow:0 16px 40px rgba(0,0,0,.55);max-width:95vw;overflow-x:auto}
+#dock button{padding:7px 14px;font-size:11.5px;border:0;background:transparent;color:var(--mu)}
+#dock button:hover{color:#fff}
+#dock button.on{background:#f3efe8;color:#0a0b10;font-weight:600}
+
+/* Bottom studio caption (like Image 2) */
+#stage-cap{position:fixed;bottom:66px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:5;display:none}
+body.studio #stage-cap,body.eng #stage-cap{display:block}
+#stage-cap .big{letter-spacing:.45em;font-size:12px;color:var(--ti);margin-bottom:3px}
+#stage-cap .small{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#7e818c}
+
+/* Instrument / Module Info Card on click in Studio/Radial */
+#info-card{position:fixed;left:18px;bottom:78px;width:276px;pointer-events:auto;background:var(--panel);border:1px solid var(--li);border-radius:15px;padding:13px;backdrop-filter:blur(20px);display:none;box-shadow:0 18px 46px rgba(0,0,0,.55)}
+#info-card.open{display:block}
+#info-card h4{font-size:15px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#info-card p{font-size:11.5px;line-height:1.5;color:#c2c4ce;margin-top:6px}
+#info-card .x-btn{padding:2px 8px;font-size:11px;border-radius:999px}
+
+/* Sliders in Engineering mode */
+.slider-row{margin-bottom:8px}
+.slider-row label{display:flex;justify-content:space-between;font-size:11px;color:#c4c6d0;margin-bottom:4px}
+.slider-row input[type=range]{width:100%;accent-color:var(--blue)}
+.eng-note{font-size:10.5px;line-height:1.45;color:var(--mu);padding:8px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid var(--li)}
+
+/* Modal (Fiche / Guide personnalisé) */
+#modal{position:fixed;inset:0;z-index:80;background:rgba(5,6,10,.78);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:20px}
+#modal.open{display:flex}
+.modal-box{width:min(620px,95vw);max-height:86vh;overflow-y:auto;background:#10121a;border:1px solid var(--li-hi);border-radius:20px;padding:24px;box-shadow:0 30px 90px rgba(0,0,0,.75)}
+.modal-box h3{font-size:20px;font-weight:500;margin-bottom:6px}
+.modal-box .m-sub{font-size:12px;color:var(--mu);margin-bottom:16px}
+.modal-box .m-sec{padding:12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--li);margin-bottom:10px;font-size:12px;line-height:1.55}
+.modal-box .m-sec b{display:block;color:#fff;margin-bottom:4px;font-size:12.5px}
+
+#toast{position:fixed;z-index:90;left:50%;top:66px;transform:translateX(-50%);font-size:12px;background:rgba(20,23,34,.95);border:1px solid var(--li-hi);border-radius:999px;padding:8px 18px;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(12px);max-width:92vw;text-align:center}
+#toast.show{opacity:1}
+
+@media(max-width:900px){
+  header{padding:10px 12px}
+  .tagline{display:none}
+  .logo{font-size:13px;letter-spacing:.26em}
+  header nav button{padding:5px 9px;font-size:10.5px}
+  .ch.L>div{justify-content:flex-start;padding-top:78px}
+  .ch.L>div .copy{max-width:100%}
+  .ch-dots{display:none!important}
+  #ctrl-panel{top:auto;right:10px;left:10px;bottom:68px;width:auto;max-height:38vh}
+  #info-card{left:10px;right:10px;bottom:auto;top:58px;width:auto}
+  #stage-cap{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+.app-link,.cta[href]{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;border-radius:999px}.cta[href]{color:#0a0b10}.cta.ghost[href]{color:var(--tx)}
+.app-link{border-radius:999px;padding:8px 15px;border:1px solid rgba(114,189,245,.55);color:#fff;font-weight:600;white-space:nowrap}
+header nav button{min-height:44px} #story-bar button,#dock button{min-height:44px}
+#story-bar{bottom:max(8px,env(safe-area-inset-bottom))}
+@media(max-width:600px){header{flex-wrap:wrap;gap:4px;padding:6px 10px}header nav{width:100%;justify-content:flex-start;gap:3px}header nav button,.app-link{font-size:11px;padding:5px 8px}#btn-zen,#btn-export-glb{display:none}.ch.L>div{padding-top:120px}.ch.H>div{padding-top:115px;padding-bottom:100px}.ch.T>div{padding-top:115px;padding-bottom:85px}.ch.L>div{padding-bottom:85px}.ch.L>div .copy{max-width:100%}#info-card{top:105px}#story-bar{max-width:96vw;justify-content:flex-start}}
+@media print{body{overflow:visible!important;background:white;color:black}body>*:not(#modal){display:none!important}#modal{position:static;background:white;display:block;padding:0;backdrop-filter:none}.modal-box{width:100%;max-height:none;overflow:visible;background:white;color:black;border:0;box-shadow:none}.modal-box .m-sec,.modal-box .m-sec b,.modal-box .m-sub{color:black;background:white;border-color:#ddd}.modal-box button{display:none}}
+</style>
+
+<link rel="stylesheet" href="/shared-navigation.css">
+<style>
+header.aime-topbar{position:fixed;inset:0 0 auto;pointer-events:auto;background:#0b0c11} header.aime-topbar #btn-zen,header.aime-topbar #btn-export-glb{display:flex} .ch>div{padding-top:96px} #ctrl-panel{top:80px} @media(max-width:720px){.ch>div,.ch.H>div,.ch.L>div,.ch.T>div,.ch.B>div{padding-top:105px}#ctrl-panel{top:auto}#info-card{top:104px}}
+</style>
+</head>
+<body class="story">
+
+<div id="gl" aria-hidden="true"></div>
+<div id="fallback" aria-hidden="true"></div>
+<div id="notes" aria-hidden="true"></div>
+
+<header class="aime-topbar">
+  <a class="brand" href="/" target="_top" aria-label="AIME — accueil">
+    <span class="logo"><span class="logo-dot"></span>AIME®</span>
+    <span class="tagline">L’intelligence et vous. Ensemble.</span>
+  </a>
+  <nav aria-label="Navigation principale">
+    <button class="aime-nav-btn" data-mode="story">Découvrir</button>
+    <a class="aime-nav-btn" href="/capsule" target="_top">Ma capsule</a>
+    <a class="aime-nav-btn" href="/espaces" target="_top">Mes espaces</a>
+    <details class="aime-settings">
+      <summary>Réglages</summary>
+      <div class="aime-settings-menu">
+        <button class="aime-nav-btn" id="btn-zen">Plein écran</button>
+        <button class="aime-nav-btn" data-mode="eng">Détails techniques</button>
+        <button class="aime-nav-btn" data-level="explorer">Explorer le récit</button>
+        <button class="aime-nav-btn" data-level="approfondir">Récit détaillé</button>
+        <button class="aime-nav-btn" data-level="ingenierie">Récit technique</button>
+        <button class="aime-nav-btn" id="btn-export-glb">Exporter le modèle 3D</button>
+      </div>
+    </details>
+  </nav>
+</header>
+
+<button id="zen-exit">Quitter le plein écran ✕</button>
+
+<!-- LIVING STORY / LANDING -->
+<main id="story"></main>
+<div class="ch-dots" id="ch-dots" aria-label="Chapitres"></div>
+<div id="story-bar" role="toolbar" aria-label="Niveau de compréhension">
+  <button data-level="decouvrir">Découvrir</button>
+  <button data-level="comprendre">En savoir plus</button>
+  <span class="sep"></span>
+  <button id="speak-btn" title="Lire le chapitre à voix haute">Écouter</button>
+</div>
+
+<!-- STUDIO & ENGINEERING OVERLAY -->
+<div id="studio-ui">
+  <aside id="ctrl-panel" aria-label="Panneau de contrôle AIME"></aside>
+  <div id="info-card" aria-live="polite"></div>
+  <div id="stage-cap">
+    <div class="big">AI + ME</div>
+    <div class="small" id="stage-cap-sub">Capsule modulaire · Titane naturel · Cœur universel AIME CIRCLE</div>
+  </div>
+  <nav id="dock" aria-label="Représentations du produit"></nav>
+</div>
+
+<!-- PERSONALIZED GUIDE MODAL -->
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div>
+        <h3 id="modal-title">Mode d'emploi personnalisé AIME®</h3>
+        <div class="m-sub">Généré localement à partir de votre configuration · aucune donnée envoyée</div>
+      </div>
+      <button id="modal-close">Fermer ✕</button>
+    </div>
+    <div id="modal-body"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button id="modal-print" class="cta">Imprimer / PDF</button><details><summary>Options avancées</summary><button id="modal-export-json" class="cta ghost">Télécharger la configuration</button><button id="modal-export-stl" class="cta ghost">Exporter STL</button><button id="modal-reset" class="cta ghost">Réinitialiser</button></details>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Core declarative AIME® State, Narrative Library & Registry (single source of truth)
+window.AIME = (() => {
+  const SKILLS = [
+    {
+      id: 'music', name: 'Musique', color: '#72bdf5', icon: 'music',
+      title: 'Chaque instant mérite sa musique.',
+      simple: 'Organisez vos ambiances, playlists et références sonores sans perdre vos souvenirs.',
+      daily: 'Une soirée, un trajet, un mariage : retrouvez la bonne atmosphère en un geste.',
+      explore: 'La compétence Musique structure vos références et coopère avec Créativité et Mariage.',
+      deep: 'ID: music · Permissions: lire:projets · Instrument radial: Spectre.',
+      examples: ['Ambiance de dîner', 'Playlist de cérémonie', 'Carnet d’inspirations sonores'],
+      capabilities: ['Organiser des références musicales', 'Structurer des ambiances par moment'],
+      instrument: 'Spectre',
+      combos: ['wedding', 'create'],
+      svg: 'M6 9v6M9 6v12M12 3v18M15 7v10M18 10v4'
+    },
+    {
+      id: 'create', name: 'Créativité', color: '#afa8f8', icon: 'spark',
+      title: 'Donnez vie à vos idées.',
+      simple: 'Rassemblez vos inspirations, croquis et brouillons au même endroit.',
+      daily: 'Passez d’une intuition rapide à un projet structuré que vous pouvez partager.',
+      explore: 'Créativité se combine avec Musique pour transformer une inspiration en création concrète.',
+      deep: 'ID: create · Permissions: lire:projets, écrire:brouillons · Instrument radial: Constellation.',
+      examples: ['Carnet d’idées', 'Planche d’ambiances', 'Scénario visuel'],
+      capabilities: ['Structurer des idées', 'Organiser vos brouillons'],
+      instrument: 'Constellation',
+      combos: ['music', 'lang'],
+      svg: 'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z'
+    },
+    {
+      id: 'organize', name: 'Organisation', color: '#7fe0dd', icon: 'grid',
+      title: 'Faites de la place à l’essentiel.',
+      simple: 'Clarifiez vos tâches, vos dates et vos priorités en toute sérénité.',
+      daily: 'Tout est rangé au bon endroit pour que toute la famille sache ce qui compte aujourd’hui.',
+      explore: 'Organisation sert de socle à Mariage et relie chaque étape dans le cadran 144 graduations.',
+      deep: 'ID: organize · Permissions: lire:projets, écrire:planning · Instrument radial: Cadran.',
+      examples: ['Planning de la semaine', 'Checklist de départ', 'Coordination d’un événement'],
+      capabilities: ['Structurer tâches et échéances', 'Maintenir un ordre clair dans la Chain'],
+      instrument: 'Cadran',
+      combos: ['wedding', 'learn'],
+      svg: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
+    },
+    {
+      id: 'wedding', name: 'Mariage', color: '#e0a0dc', icon: 'rings',
+      title: 'Imaginez le plus beau jour de votre vie.',
+      simple: 'Visualisez invités, budget et organisation autour d’un même cœur clair et apaisant.',
+      daily: 'Exemple public : 145 € par personne confirmée, toujours relu et validé par vous.',
+      explore: 'Mariage déploie les 12 instruments radiaux et s’appuie sur Organisation pour garder le cap.',
+      deep: 'ID: wedding · Dépendance: organize · Validation humaine requise · 12 instruments radiaux (mode démo).',
+      examples: ['100 invités confirmés × 145 €', 'Plan de table lisible', 'Validation humaine finale'],
+      capabilities: ['Regrouper les instruments Wedding', 'Simuler un budget repas localement (145 €/pers.)'],
+      instrument: 'Radial Wedding',
+      sensitive: true,
+      combos: ['organize', 'music'],
+      svg: 'M9 17a5 5 0 1 1 .1 0M15 17a5 5 0 1 1 .1 0'
+    },
+    {
+      id: 'lang', name: 'Langues', color: '#72bdf5', icon: 'globe',
+      title: 'Le monde devient plus proche.',
+      simple: 'Gardez vos expressions, notes de voyage et documents multilingues à portée de main.',
+      daily: 'Utile en voyage, en famille ou pour échanger avec des amis à l’autre bout du monde.',
+      explore: 'Langues coopère naturellement avec Apprentissage pour progresser à votre rythme.',
+      deep: 'ID: lang · Permissions: lire:documents · Instrument radial: Globe.',
+      examples: ['Vocabulaire de voyage', 'Messages bilingues', 'Mémoire de lectures'],
+      capabilities: ['Accompagner des contenus multilingues'],
+      instrument: 'Globe',
+      combos: ['learn', 'create'],
+      svg: 'M12 3a9 9 0 1 0 .1 0M3 12h18M12 3c-6 5-6 13 0 18c6-5 6-13 0-18'
+    },
+    {
+      id: 'learn', name: 'Apprentissage', color: '#7fe0dd', icon: 'book',
+      title: 'Grandissez à votre rythme.',
+      simple: 'Suivez vos découvertes et progrès étape par étape, sans pression.',
+      daily: 'Un jeune adulte révise, un parent explore, un senior partage sa mémoire : le même objet s’adapte.',
+      explore: 'Apprentissage s’associe à Langues ou Organisation pour ancrer vos habitudes durables.',
+      deep: 'ID: learn · Permissions: lire:projets, écrire:progression · Instrument radial: Jalons.',
+      examples: ['Parcours progressif', 'Fiches de synthèse', 'Suivi de lectures'],
+      capabilities: ['Suivre un parcours d’apprentissage'],
+      instrument: 'Jalons',
+      combos: ['lang', 'organize'],
+      svg: 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1c3-2 6-2 9-1V5c-3-1-6-1-9 1v14'
+    }
+  ];
+
+  const COMBOS = [
+    { ids: ['wedding', 'organize'], title: 'Profitez de votre mariage. Organisez le reste.', text: 'Organisation structure les étapes pendant que Mariage rassemble les 12 instruments radiaux. Vous validez chaque décision importante.' },
+    { ids: ['wedding', 'music'], title: 'Donnez une musique à chaque souvenir.', text: 'Associez chaque moment de la journée à son ambiance sonore, sans jamais mélanger vos fichiers personnels.' },
+    { ids: ['music', 'create'], title: 'Transformez vos inspirations en créations.', text: 'Vos écoutes nourrissent vos brouillons et idées dans une Chain fluide entre AI et ME.' },
+    { ids: ['lang', 'learn'], title: 'Découvrez le monde à votre rythme.', text: 'Combinez notes multilingues et suivi de progression pour apprendre en douceur, génération après génération.' },
+    { ids: ['organize', 'learn'], title: 'Faites grandir vos projets dans la durée.', text: 'Des échéances claires et des jalons simples pour avancer sereinement.' },
+    { ids: ['create', 'lang'], title: 'Partagez vos idées au-delà des frontières.', text: 'Structurez une création dans une langue et préparez-la pour vos proches partout dans le monde.' }
+  ];
+
+  const WEDDING_INSTRUMENTS = [
+    { id: 'inst-invites', name: 'Invités', role: 'Centralise les présences confirmées sans jamais envoyer d’invitation sans votre accord.' },
+    { id: 'inst-table', name: 'Plan de table', role: 'Aide à visualiser la répartition des places autour de chaque table.' },
+    { id: 'inst-budget', name: 'Budget', role: 'Suit l’estimation globale (ex. public : 145 € × personnes confirmées).' },
+    { id: 'inst-org', name: 'Organisation', role: 'Relie chaque priorité à la compétence Organisation.' },
+    { id: 'inst-plan', name: 'Planning', role: 'Place les temps forts sur les 144 graduations du cadran Jour J.' },
+    { id: 'inst-lieu', name: 'Lieu', role: 'Rassemble les informations pratiques du lieu dans votre mémoire ME.' },
+    { id: 'inst-traiteur', name: 'Traiteur', role: 'Relie le nombre de confirmés aux choix de repas.' },
+    { id: 'inst-prest', name: 'Prestataires', role: 'Conserve vos contacts et notes de rendez-vous en local.' },
+    { id: 'inst-cerem', name: 'Cérémonie', role: 'Cadence les prises de parole et moments musicaux.' },
+    { id: 'inst-comm', name: 'Communication', role: 'Prépare vos messages ; envoi réel toujours soumis à validation humaine.' },
+    { id: 'inst-docs', name: 'Documents', role: 'Garde devis et contrats rangés dans le module ME.' },
+    { id: 'inst-valid', name: 'Validation humaine', role: 'Garde-fou essentiel : la machine propose, vous décidez.' }
+  ];
+
+  const FINISHES = {
+    titanium: { name: 'Titane naturel', color: '#9b9388', secondary: '#555049', roughness: 0.28, metalness: 0.92 },
+    graphite: { name: 'Noir graphite', color: '#474a52', secondary: '#25272d', roughness: 0.34, metalness: 0.88 },
+    champagne: { name: 'Champagne', color: '#c8ad82', secondary: '#7a684b', roughness: 0.24, metalness: 0.94 },
+    pearl: { name: 'Argent nacré', color: '#d4dae2', secondary: '#868d98', roughness: 0.22, metalness: 0.9 }
+  };
+
+  const CONCEPTS = ['Genesis', 'Jumeau numérique', 'Convergence', 'Autopilot', 'Synapse'];
+
+  const LEVELS = {
+    decouvrir: 'Découvrir',
+    comprendre: 'Comprendre',
+    explorer: 'Explorer',
+    approfondir: 'Approfondir',
+    ingenierie: 'Ingénierie'
+  };
+
+  const DEF_CONFIG = () => ({
+    chain: [],
+    finish: 'titanium',
+    rosette: true,
+    formula: 'review',
+    level: 'decouvrir'
+  });
+
+  const DEF_PARAMS = () => ({
+    dia: 33.0, aper: 22.4, th: 5.6, h: 25.6, len: 111.6, tol: 0.2, mag: 3.0
+  });
+
+  const load = (k, fallback) => {
+    try {
+      const v = JSON.parse(localStorage.getItem(k) || 'null');
+      return v && typeof v === 'object' ? Object.assign(fallback(), v) : fallback();
+    } catch { return fallback(); }
+  };
+
+  const save = (k, v) => {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+  };
+
+  const state = {
+    config: load('aime.living.config', DEF_CONFIG),
+    params: load('aime.living.params', DEF_PARAMS),
+    ui: {
+      mode: 'story', // story | studio | eng
+      view: 'capsule', // capsule | circle | bracelet | dock | radial
+      asm: 'assembled', // assembled | separated | exploded
+      cam: 'front', // front | back | top | side | 34
+      xray: false,
+      zen: false,
+      selected: null,
+      chapter: 0,
+      guests: 100
+    }
+  };
+  if (!Array.isArray(state.config.chain)) state.config.chain = [];
+  state.config.chain = state.config.chain.filter(id => SKILLS.some(s => s.id === id));
+  if (!FINISHES[state.config.finish]) state.config.finish = 'titanium';
+  if (!LEVELS[state.config.level]) state.config.level = 'decouvrir';
+
+  const listeners = new Set();
+  const api = {
+    SKILLS, COMBOS, WEDDING_INSTRUMENTS, FINISHES, CONCEPTS, LEVELS,
+    DEF_CONFIG, DEF_PARAMS, state, has3d: false,
+    skill: id => SKILLS.find(s => s.id === id),
+    activeCombos: () => COMBOS.filter(c => c.ids.every(i => state.config.chain.includes(i))),
+    on: fn => { listeners.add(fn); return () => listeners.delete(fn); },
+    emit: (type, payload) => listeners.forEach(fn => fn(type, payload)),
+    toast: msg => {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(api._tt);
+      api._tt = setTimeout(() => el.classList.remove('show'), 2600);
+    },
+    toggleSkill: id => {
+      const idx = state.config.chain.indexOf(id);
+      const s = api.skill(id);
+      if (idx >= 0) {
+        state.config.chain.splice(idx, 1);
+        api.toast(`${s.name} retiré de votre Chain. Votre mémoire ME reste intacte.`);
+      } else {
+        state.config.chain.push(id);
+        state.ui.selected = id;
+        api.toast(`${s.name} ajouté à votre Chain et à votre récit.`);
+      }
+      save('aime.living.config', state.config);
+      api.emit('chain', id);
+    },
+    setFinish: f => {
+      if (!FINISHES[f]) return;
+      state.config.finish = f;
+      save('aime.living.config', state.config);
+      api.emit('finish', f);
+    },
+    toggleRosette: () => {
+      state.config.rosette = !state.config.rosette;
+      save('aime.living.config', state.config);
+      api.emit('rosette', state.config.rosette);
+    },
+    setLevel: lvl => {
+      if (!LEVELS[lvl]) return;
+      state.config.level = lvl;
+      save('aime.living.config', state.config);
+      api.emit('level', lvl);
+    },
+    setMode: mode => {
+      state.ui.mode = mode;
+      document.body.classList.remove('story', 'studio', 'eng');
+      document.body.classList.add(mode);
+      if (mode === 'eng') {
+        state.ui.view = 'capsule';
+        state.ui.asm = 'exploded';
+        state.ui.xray = false;
+      } else if (mode === 'studio') {
+        if (state.ui.asm === 'exploded') state.ui.asm = 'assembled';
+      }
+      api.emit('mode', mode);
+    },
+    setView: v => { state.ui.view = v; api.emit('view', v); },
+    setAsm: a => { state.ui.asm = a; api.emit('asm', a); },
+    setCam: c => { state.ui.cam = c; api.emit('cam', c); },
+    setParam: (k, v) => {
+      state.params[k] = Number(v);
+      save('aime.living.params', state.params);
+      api.emit('param', { k, v });
+    },
+    reset: () => {
+      state.config = DEF_CONFIG();
+      state.params = DEF_PARAMS();
+      state.ui.asm = 'assembled';
+      state.ui.view = 'capsule';
+      state.ui.cam = 'front';
+      state.ui.xray = false;
+      save('aime.living.config', state.config);
+      save('aime.living.params', state.params);
+      api.emit('reset');
+      api.toast('Configuration réinitialisée.');
+    },
+    persist: () => {
+      save('aime.living.config', state.config);
+      save('aime.living.params', state.params);
+    }
+  };
+  return api;
+})();
+</script>
+
+<!-- 2D FALLBACK (if WebGL unavailable) -->
+<script>
+(() => {
+  const fb = document.getElementById('fallback');
+  let rings = '';
+  for (let i = 0; i < 40; i++) {
+    const a = i / 40 * Math.PI * 2;
+    rings += `<circle cx="${(588 + Math.cos(a) * 30).toFixed(1)}" cy="${(380 + Math.sin(a) * 30).toFixed(1)}" r="78"/>`;
+  }
+  fb.innerHTML = `<svg viewBox="40 190 1100 440" role="img" aria-label="Capsule AIME AI + ME">
+    <defs>
+      <linearGradient id="G" gradientUnits="userSpaceOnUse" x1="480" y1="270" x2="690" y2="490">
+        <stop stop-color="#7fe0dd"/><stop offset=".35" stop-color="#72bdf5"/><stop offset=".68" stop-color="#afa8f8"/><stop offset="1" stop-color="#e0a0dc"/>
+      </linearGradient>
+      <linearGradient id="T" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#c4bbb0"/><stop offset=".45" stop-color="#4e4943"/><stop offset=".76" stop-color="#a89f92"/><stop offset="1" stop-color="#5d5750"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="588" cy="568" rx="510" ry="30" fill="#000" opacity=".78"/>
+    <g fill="#1d1d20" stroke="url(#T)" stroke-width="18">
+      <rect x="62" y="267" width="420" height="227" rx="113"/>
+      <rect x="693" y="267" width="420" height="227" rx="113"/>
+    </g>
+    <g fill="#f3efe8" font-size="78" text-anchor="middle" font-family="-apple-system,Helvetica,Arial">
+      <text x="255" y="408">AI</text><text x="920" y="408">ME</text>
+    </g>
+    <circle cx="588" cy="380" r="158" fill="url(#T)"/>
+    <circle cx="588" cy="380" r="122" fill="#46423d"/>
+    <circle cx="588" cy="380" r="113" fill="#0a0b10"/>
+    <circle cx="588" cy="380" r="133" fill="none" stroke="url(#G)" stroke-width="5"/>
+    <g fill="none" stroke="url(#G)" stroke-width="1.2">${rings}</g>
+    <circle cx="588" cy="380" r="46" fill="#0a0b10"/>
+    <path d="M563 380h50M588 355v50" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  </svg>`;
+})();
+</script>
+
+<!-- UI: LIVING STORY, STUDIO PANEL, ENGINEERING, MODAL, SPEECH -->
+<script>
+(() => {
+  const A = window.AIME, S = A.state;
+  const $ = q => document.querySelector(q);
+  const $$ = q => [...document.querySelectorAll(q)];
+
+  function buildChapters() {
+    const chain = S.config.chain;
+    const activeSkills = chain.map(A.skill).filter(Boolean);
+    const combos = A.activeCombos();
+    const lvl = S.config.level;
+
+    const skillText = sk => {
+      if (lvl === 'decouvrir') return sk.simple;
+      if (lvl === 'comprendre') return sk.daily;
+      if (lvl === 'explorer') return sk.explore;
+      if (lvl === 'approfondir') return sk.deep;
+      return `${sk.deep} · Géométrie hypothétique : maillon 8,2 × 20,8 mm.`;
+    };
+
+    const chapters = [
+      {
+        id: 'hero', cls: 'H', view: 'capsule', asm: 'assembled', cam: 'front',
+        eyebrow: 'AIME® · Architecture Intelligente de la Mémoire Ensemble',
+        h1: true,
+        title: activeSkills.length ? 'Votre intelligence, composée.' : 'L’intelligence et vous.',
+        lead: activeSkills.length
+          ? `${activeSkills.length} compétence(s) active(s) dans votre capsule : ${activeSkills.map(s => s.name).join(', ')}.`
+          : (lvl === 'decouvrir' ? 'Un objet simple. Une intelligence lisible. Votre mémoire vous appartient.' : 'Composez votre intelligence. Partagez vos compétences. Gardez votre mémoire.'),
+        footer: `<div class="sig">AI + ME</div><div class="cta-row" style="justify-content:center"><a class="cta" href="/espaces/space-mariage" target="_top">Organiser mon mariage</a></div><div class="sub-hint">Faites défiler pour explorer · Glissez pour pivoter</div>`
+      },
+      {
+        id: 'rosette', cls: 'L', view: 'capsule', asm: 'assembled', cam: 'macro-rosette',
+        eyebrow: 'CIRCLE + · Composer et activer',
+        title: 'Un geste. Tout commence.',
+        lead: lvl === 'decouvrir'
+          ? 'Le cœur lumineux relie votre intelligence et votre mémoire. Appuyez sur + pour composer.'
+          : 'Le prototype imagine un cœur lumineux et une commande centrale. Dans le logiciel, le + sert à créer ou ajouter un élément.'
+      },
+      {
+        id: 'ai', cls: 'L', view: 'capsule', asm: 'separated', cam: 'macro-ai',
+        eyebrow: 'AI · Comprendre',
+        title: 'Une intelligence lisible.',
+        lead: lvl === 'decouvrir'
+          ? 'Le module AI aide à comprendre vos besoins et à proposer des pistes claires.'
+          : 'Le module AI illustre la compréhension, la recherche et la proposition. Jamais opaque, toujours guidé par vous.'
+      },
+      {
+        id: 'skills', cls: 'T', view: 'capsule', asm: 'separated', cam: 'front', useSkillsPreview: true,
+        eyebrow: 'SKILL · Ajouter une compétence',
+        title: activeSkills.length ? activeSkills[0].title : 'Chaque talent devient un maillon.',
+        lead: activeSkills.length
+          ? activeSkills.map(sk => `${sk.name} : ${skillText(sk)}`).join(' · ')
+          : 'Ajoutez une compétence directement ici : le maillon s’approche, s’aligne et s’emboîte entre AI et CIRCLE +, et le récit se transforme.',
+        extra: `<div class="skill-pills">${A.SKILLS.map(s => {
+          const on = chain.includes(s.id);
+          return `<button class="skill-pill ${on ? 'on' : ''}" style="--c:${s.color}" data-story-skill="${s.id}"><i style="background:${s.color}"></i>${s.name}${on ? ' ✓' : ' +'}</button>`;
+        }).join('')}</div>`
+      },
+      {
+        id: 'chains', cls: 'L', view: 'radial', asm: 'assembled', cam: 'radial', useSkillsPreview: true,
+        eyebrow: 'CHAIN & Formules · Travailler ensemble',
+        title: combos.length ? combos[0].title : 'De la capsule au moteur radial.',
+        lead: combos.length
+          ? combos.map(c => c.text).join(' · ')
+          : 'Les modules se détachent et deviennent des instruments reliés. Le cadran à 144 graduations rythme les étapes pendant que la validation humaine reste centrale.',
+        extra: combos.length
+          ? `<div class="combo-card"><span class="tag live">Combinaison active · ${combos[0].ids.map(i => A.skill(i).name).join(' + ')}</span><b>${combos[0].title}</b><span>${combos[0].text}</span></div>`
+          : `<div class="combo-card"><span class="tag">Illustration pédagogique</span><b>12 outils pour votre mariage</b><span>Cliquez sur « Studio » pour explorer chaque instrument radial et composer vos propres combinaisons.</span></div>`
+      },
+      {
+        id: 'me', cls: 'L', view: 'capsule', asm: 'separated', cam: 'macro-me',
+        eyebrow: 'ME · Conserver votre mémoire',
+        title: 'Votre mémoire. Vos choix.',
+        lead: lvl === 'decouvrir'
+          ? 'Projets, documents et souvenirs restent dans ME. Ils vous appartiennent.'
+          : 'Une compétence se partage, votre mémoire ne part jamais avec elle. Toutes vos préférences de cette démonstration restent stockées localement dans votre navigateur.'
+      },
+      {
+        id: 'exploded', cls: 'L', view: 'capsule', asm: 'exploded', cam: 'exploded',
+        eyebrow: 'Dessin technique · Vue éclatée',
+        title: 'La précision rendue visible.',
+        lead: 'Une vue éclatée du concept présente les couches envisagées : coque, cœur lumineux, carte et connecteurs. Aucun composant physique n’est encore validé.',
+        extra: `<div class="cta-row"><button class="cta ghost" data-mode="eng">Voir les détails</button></div><div style="margin-top:10px"><span class="tag">Concept de recherche industrielle · Hypothèses de conception</span></div>`
+      },
+      {
+        id: 'wedding', cls: 'L', view: 'radial', asm: 'assembled', cam: 'radial',
+        eyebrow: 'AIME Wedding · Disponible maintenant',
+        title: 'Un mariage. Tout est lié.',
+        lead: 'Invités, tables, budget, horaires : voyez comment une décision change le reste. Testez vos choix dans l’application avant de les confirmer.',
+        extra: `<div class="cta-row"><a class="cta" href="/espaces/space-mariage" target="_top">Essayer le moteur Mariage</a></div>`
+      },
+      {
+        id: 'bracelet', cls: 'T', view: 'bracelet', asm: 'assembled', cam: 'bracelet', useSkillsPreview: true,
+        eyebrow: 'Bracelet à compétences',
+        title: 'Une intelligence qui se compose.',
+        lead: 'Les maillons SKILL s’organisent en anneau autour du poignet sans changer d’identité. Retirez un maillon, votre mémoire reste intacte.'
+      },
+      {
+        id: 'finale', cls: 'H', view: 'capsule', asm: 'assembled', cam: 'front',
+        eyebrow: 'La vie. Ensemble.',
+        title: 'Composez votre intelligence.',
+        lead: 'Essayez le mariage maintenant ou explorez les compétences du prototype.',
+        footer: `<div class="sig">AI + ME</div><div class="cta-row" style="justify-content:center"><a class="cta" href="/espaces/space-mariage" target="_top">Ouvrir mon mariage</a><button class="cta ghost" data-mode="studio">Composer ma capsule</button><button class="cta ghost" id="story-fiche">Mode d’emploi</button></div>`
+      }
+    ];
+
+    return chapters;
+  }
+
+  let chapters = [];
+  let activeCh = -1;
+
+  function renderStory() {
+    chapters = buildChapters();
+    const host = $('#story');
+    host.innerHTML = chapters.map((c, i) => `
+      <section class="ch ${c.cls}" data-ch="${i}" data-view="${c.view}" data-asm="${c.asm}" data-cam="${c.cam}">
+        <div>
+          <div class="copy">
+            <p class="eyebrow">${c.eyebrow}</p>
+            ${c.h1 ? `<h1>${c.title}</h1>` : `<h2>${c.title}</h2>`}
+            <p class="lead">${c.lead}</p>
+            ${c.extra || ''}
+          </div>
+          ${c.footer ? `<div>${c.footer}</div>` : '<div></div>'}
+        </div>
+      </section>
+    `).join('') + `<footer class="story-foot">AIME® — Concept de recherche industrielle et d’interaction, non commercialisé. Le Studio est un prototype visuel ; les compétences configurées ici ne sont pas exécutées dans Wedding. Les dimensions et composants physiques sont hypothétiques.<br><a href="/espaces/space-mariage" target="_top" style="color:#72bdf5">Ouvrir mon mariage</a> · © AIME®</footer>`;
+
+    const dots = $('#ch-dots');
+    dots.innerHTML = chapters.map((c, i) => `<button data-goto="${i}" aria-label="Chapitre ${i + 1}" class="${i === activeCh ? 'on' : ''}"></button>`).join('');
+
+    // Wire story interactive buttons
+    $$('[data-story-skill]').forEach(b => b.onclick = () => A.toggleSkill(b.dataset.storySkill));
+    $$('[data-mode]').forEach(b => b.onclick = () => { A.setMode(b.dataset.mode); syncUI(); });
+    $$('[data-goto]').forEach(b => b.onclick = () => {
+      const target = $(`[data-ch="${b.dataset.goto}"]`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    const sf = $('#story-fiche');
+    if (sf) sf.onclick = openFiche;
+
+    // Level bar active state
+    $$('[data-level]').forEach(b => {
+      b.classList.toggle('on', b.dataset.level === S.config.level);
+      b.onclick = () => A.setLevel(b.dataset.level);
+    });
+  }
+
+  function renderStudioPanel() {
+    const panel = $('#ctrl-panel');
+    const c = S.config, u = S.ui, p = S.params;
+    const isEng = u.mode === 'eng';
+
+    if (isEng) {
+      const ranges = [
+        ['dia', 'Diamètre cœur', 31, 36, 0.5],
+        ['aper', 'Ouverture int.', 20, 24, 0.2],
+        ['th', 'Épaisseur', 5, 8, 0.2],
+        ['h', 'Hauteur modules', 24, 28, 0.2],
+        ['len', 'Longueur capsule', 96, 122, 0.5],
+        ['tol', 'Jeu assemblage', 0.05, 0.6, 0.05],
+        ['mag', 'Ø aimants', 2, 4, 0.5]
+      ];
+      panel.innerHTML = `
+        <div>
+          <div class="sec-h"><span>Paramètres CAO (mm)</span><span class="meta">Hypothèses</span></div>
+          ${ranges.map(([k, n, min, max, step]) => `
+            <div class="slider-row">
+              <label><span>${n}</span><b id="pv-${k}">${p[k]} mm</b></label>
+              <input type="range" min="${min}" max="${max}" step="${step}" value="${p[k]}" data-param="${k}">
+            </div>
+          `).join('')}
+        </div>
+        <div>
+          <div class="sec-h"><span>Les pièces de ma capsule</span></div>
+          <div class="seg">
+            <button data-asm="assembled" class="${u.asm === 'assembled' ? 'on' : ''}">Assemblé</button>
+            <button data-asm="separated" class="${u.asm === 'separated' ? 'on' : ''}">Séparé</button>
+            <button data-asm="exploded" class="${u.asm === 'exploded' ? 'on' : ''}">Éclaté</button>
+          </div>
+          <div class="toggle-row" style="margin-top:8px">
+            <span>Vue rayons X (connecteurs)</span>
+            <button class="sw ${u.xray ? 'on' : ''}" id="btn-xray" aria-pressed="${u.xray}"></button>
+          </div>
+        </div>
+        <div class="eng-note">
+          <b>AIME Universal Assembly v1</b><br>
+          Séparation stricte : données fonctionnelles, narration et paramètres visuels.<br>
+          Aimants NdFeB · 3 contacts pogo · Antenne NFC · Bobine induction (hypothèses).
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button id="eng-stl" style="flex:1">Export STL</button>
+          <button id="eng-reset" style="flex:1">Réinitialiser</button>
+        </div>
+      `;
+      $$('[data-param]').forEach(inp => inp.oninput = () => {
+        const k = inp.dataset.param;
+        $('#pv-' + k).textContent = inp.value + ' mm';
+        A.setParam(k, inp.value);
+      });
+      $('#btn-xray').onclick = () => { u.xray = !u.xray; renderStudioPanel(); };
+      $('#eng-stl').onclick = () => window.AIME_EXPORT_STL ? window.AIME_EXPORT_STL() : A.toast('Export STL indisponible en mode 2D.');
+      $('#eng-reset').onclick = () => { A.reset(); syncUI(); };
+    } else {
+      panel.innerHTML = `
+        <div>
+          <div class="sec-h"><span>Les pièces de ma capsule</span></div>
+          <div class="seg">
+            <button data-asm="assembled" class="${u.asm === 'assembled' ? 'on' : ''}">Assemblé</button>
+            <button data-asm="separated" class="${u.asm === 'separated' ? 'on' : ''}">Séparé</button>
+            <button data-asm="exploded" class="${u.asm === 'exploded' ? 'on' : ''}">Éclaté</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-h"><span>Rosace et lumière</span></div>
+          <div class="toggle-row">
+            <span>Rosace lumineuse AIME</span>
+            <button class="sw ${c.rosette ? 'on' : ''}" id="btn-rosette" aria-pressed="${c.rosette}"></button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-h"><span>Finition joaillerie</span></div>
+          <div class="fin-grid">
+            ${Object.entries(A.FINISHES).map(([k, f]) => `
+              <button class="fin-btn ${c.finish === k ? 'on' : ''}" data-finish="${k}">
+                <span class="swatch" style="background:${f.color}"></span>
+                <span>${f.name}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-h"><span>Mes compétences</span><span class="meta">${c.chain.length} / ${A.SKILLS.length}</span></div>
+          <div class="sk-grid">
+            ${A.SKILLS.map(s => {
+              const on = c.chain.includes(s.id);
+              return `<button class="sk-btn ${on ? 'on' : ''}" style="--c:${s.color}" data-skill="${s.id}"><i style="background:${s.color}"></i><span>${s.name}</span></button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-h"><span>Voir sous un autre angle</span></div>
+          <div class="seg c5">
+            ${[['front','Avant'],['back','Arrière'],['top','Dessus'],['side','Profil'],['34','3/4']].map(([k, n]) => `
+              <button data-cam="${k}" class="${u.cam === k ? 'on' : ''}">${n}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <button class="cta" id="btn-see-story" style="width:100%;margin-top:2px">Voir mon récit personnalisé →</button>
+        <p style="font-size:10px;line-height:1.45;color:#7e818c">Glisser pour pivoter à 360° · Molette pour zoomer. Dans ce prototype, les réglages sont conservés dans le navigateur, pas dans un objet physique.</p>
+      `;
+      $('#btn-rosette').onclick = () => A.toggleRosette();
+      $$('[data-finish]').forEach(b => b.onclick = () => A.setFinish(b.dataset.finish));
+      $$('[data-skill]').forEach(b => b.onclick = () => A.toggleSkill(b.dataset.skill));
+      $$('[data-cam]').forEach(b => b.onclick = () => A.setCam(b.dataset.cam));
+      $('#btn-see-story').onclick = () => {
+        A.setMode('story');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        syncUI();
+      };
+    }
+
+    $$('#ctrl-panel [data-asm]').forEach(b => b.onclick = () => A.setAsm(b.dataset.asm));
+  }
+
+  function renderDock() {
+    const views = [
+      ['capsule', 'Capsule'],
+      ['circle', 'Cercle seul'],
+      
+      ['bracelet', 'Bracelet'],
+      ['dock', 'Station recharge'],
+      ['radial', 'Radial 3D']
+    ];
+    $('#dock').innerHTML = views.map(([k, n]) => `
+      <button data-view="${k}" class="${S.ui.view === k ? 'on' : ''}">${n}</button>
+    `).join('');
+    $$('#dock [data-view]').forEach(b => b.onclick = () => A.setView(b.dataset.view));
+
+    const f = A.FINISHES[S.config.finish];
+    const extra = S.config.chain.length ? ` · ${S.config.chain.length} Skill(s)` : '';
+    $('#stage-cap-sub').textContent = `Capsule modulaire · ${f.name} · Cœur universel AIME CIRCLE${extra}`;
+  }
+
+  function renderInfoCard() {
+    const card = $('#info-card');
+    const sel = S.ui.selected;
+    if (!sel || S.ui.mode === 'story') { card.classList.remove('open'); return; }
+
+    let title = '', tag = 'Module AIME®', body = '', extra = '';
+    if (sel === 'ai') {
+      title = 'AI · Intelligence';
+      body = 'Comprendre, rechercher et proposer des pistes claires. Les calculs sont effectués localement dans cette maquette sans serveur distant.';
+    } else if (sel === 'me') {
+      title = 'ME · Mémoire personnelle';
+      body = 'Vos projets, documents, décisions et préférences restent dans ce module. Retirer une compétence n’efface jamais votre mémoire.';
+    } else if (sel === 'circle') {
+      title = 'CIRCLE + · Composition';
+      body = 'Le cœur universel relie AI, ME et vos maillons SKILL. Cliquez sur « Radial 3D » pour déployer les 144 graduations et les liaisons de coopération.';
+    } else if (sel.startsWith('inst-')) {
+      const inst = A.WEDDING_INSTRUMENTS.find(i => i.id === sel);
+      if (inst) {
+        title = inst.name;
+        tag = 'Instrument radial · Démo';
+        body = inst.role;
+      }
+    } else {
+      const sk = A.skill(sel);
+      if (sk) {
+        title = sk.name;
+        tag = `SKILL · Instrument ${sk.instrument}`;
+        body = `${sk.title} ${sk.daily}`;
+        if (sk.id === 'wedding') {
+          const total = S.ui.guests * 145;
+          extra = `<div style="margin-top:8px;padding:8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--li)">
+            <div style="font-size:10px;color:var(--mu)">Simulation locale (145 € / confirmé)</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+              <b style="font-size:15px">${S.ui.guests} pers. → ${total.toLocaleString('fr-FR')} €</b>
+              <span style="display:flex;gap:4px">
+                <button id="g-minus" style="padding:2px 8px">−1</button>
+                <button id="g-plus" style="padding:2px 8px">+1</button>
+              </span>
+            </div>
+          </div>`;
+        }
+      }
+    }
+
+    if (!title) { card.classList.remove('open'); return; }
+    card.innerHTML = `
+      <h4><span>${title}</span><button class="x-btn" id="info-close">✕</button></h4>
+      <span class="tag live">${tag}</span>
+      <p>${body}</p>
+      ${extra}
+    `;
+    card.classList.add('open');
+    $('#info-close').onclick = () => { S.ui.selected = null; card.classList.remove('open'); };
+    const gm = $('#g-minus'), gp = $('#g-plus');
+    if (gm) gm.onclick = () => { S.ui.guests = Math.max(0, S.ui.guests - 1); renderInfoCard(); };
+    if (gp) gp.onclick = () => { S.ui.guests = Math.min(999, S.ui.guests + 1); renderInfoCard(); };
+  }
+
+  function openFiche() {
+    const c = S.config;
+    const skills = c.chain.map(A.skill).filter(Boolean);
+    const combos = A.activeCombos();
+    const f = A.FINISHES[c.finish];
+    $('#modal-body').innerHTML = `
+      <div class="m-sec">
+        <b>Composition actuelle</b>
+        Finition : <b>${f.name}</b> · Rosace lumineuse : <b>${c.rosette ? 'Active' : 'Éteinte'}</b><br>
+        Niveau de lecture : <b>${A.LEVELS[c.level]}</b><br>
+        Chaîne : <b>AI → ${skills.length ? skills.map(s => s.name).join(' → ') + ' → ' : ''}CIRCLE + → ME</b>
+      </div>
+      <div class="m-sec">
+        <b>Compétences actives (${skills.length}/${A.SKILLS.length})</b>
+        ${skills.length ? skills.map(s => `• <b>${s.name}</b> — ${s.simple}`).join('<br>') : 'Aucune compétence sélectionnée pour le moment. Ouvrez le Studio ou cliquez sur les pastilles du récit.'}
+      </div>
+      <div class="m-sec"><b>Comment utiliser AIME</b>1. AI : formulez votre besoin. 2. + : créez un projet ou ajoutez une information. 3. ME : retrouvez vos projets, décisions et sauvegardes. Dans Mariage, touchez un pictogramme pour voir ses détails, ou le cœur pour les priorités. Les simulations n’engagent pas de dépense. Les actions sensibles restent à valider.</div>
+      ${combos.length ? `<div class="m-sec"><b>Combinaisons actives</b>${combos.map(x => `• <b>${x.title}</b><br>${x.text}`).join('<br>')}</div>` : ''}
+      <div class="m-sec">
+        <b>Rappel de confidentialité & statut</b>
+        Vos choix dans le Studio restent sur cet appareil. La capsule physique est un concept. Pour organiser réellement votre mariage, ouvrez Mon mariage.
+      </div>
+    `;
+    $('#modal').classList.add('open');
+    $('#modal-close').focus();
+  }
+
+  function syncUI() {
+    $$('header [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === S.ui.mode));
+    renderStory();
+    renderStudioPanel();
+    renderDock();
+    renderInfoCard();
+  }
+
+  // Header controls
+  document.querySelector('.aime-settings-menu').addEventListener('click', e => { if(e.target.closest('button')) document.querySelector('.aime-settings').open=false; });
+  $$('header [data-mode]').forEach(b => b.onclick = () => { A.setMode(b.dataset.mode); syncUI(); });
+  $('#modal-close').onclick = () => $('#modal').classList.remove('open');
+  $('#modal').onclick = e => { if (e.target.id === 'modal') $('#modal').classList.remove('open'); };
+  $('#modal-print').onclick = () => window.print();
+  $('#modal-export-json').onclick = () => {
+    const blob = new Blob([JSON.stringify({ architecture: 'AIME-Universal-Assembly-v1', config: S.config, params: S.params }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'aime_configuration.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    A.toast('Configuration JSON téléchargée.');
+  };
+  $('#modal-export-stl').onclick = () => window.AIME_EXPORT_STL ? window.AIME_EXPORT_STL() : A.toast('Export STL indisponible en mode 2D.');
+  $('#modal-reset').onclick = () => { A.reset(); $('#modal').classList.remove('open'); syncUI(); };
+  $('#btn-export-glb').onclick = () => window.AIME_EXPORT_GLB ? window.AIME_EXPORT_GLB() : A.toast('Export GLB indisponible en mode 2D.');
+
+  // Zen fullscreen toggle
+  $('#btn-zen').onclick = () => {
+    document.body.classList.add('zen');
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  };
+  $('#zen-exit').onclick = () => {
+    document.body.classList.remove('zen');
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+
+  // Optional Voice narration (Web Speech API)
+  const speakBtn = $('#speak-btn');
+  speakBtn.onclick = () => {
+    if (!('speechSynthesis' in window)) return A.toast('Synthèse vocale indisponible sur ce navigateur.');
+    if (speechSynthesis.speaking) {
+      speechSynthesis.cancel();
+      speakBtn.classList.remove('speaking');
+      speakBtn.textContent = 'Écouter';
+      return;
+    }
+    const ch = chapters[activeCh];
+    if (!ch) return;
+    const u = new SpeechSynthesisUtterance(`${ch.title} ${ch.lead}`);
+    u.lang = 'fr-FR';
+    u.onend = () => { speakBtn.classList.remove('speaking'); speakBtn.textContent = 'Écouter'; };
+    speakBtn.classList.add('speaking');
+    speakBtn.textContent = 'Stop';
+    speechSynthesis.speak(u);
+  };
+
+  // Scroll tracking for Living Story chapters
+  function updateActiveChapter() {
+    if (S.ui.mode !== 'story') return;
+    const mid = window.innerHeight * 0.45;
+    let best = 0, bestDist = Infinity;
+    $$('.ch').forEach((el, i) => {
+      const r = el.getBoundingClientRect();
+      const d = Math.abs((r.top + r.bottom) * 0.5 - mid);
+      if (d < bestDist) { bestDist = d; best = i; }
+    });
+    if (best !== activeCh) {
+      activeCh = best;
+      S.ui.chapter = best;
+      $$('#ch-dots button').forEach((b, i) => b.classList.toggle('on', i === best));
+      const ch = chapters[best];
+      if (ch) {
+        S.ui.view = ch.view;
+        S.ui.asm = ch.asm;
+        S.ui.cam = ch.cam;
+        A.emit('chapter', ch);
+      }
+    }
+  }
+  window.addEventListener('scroll', updateActiveChapter, { passive: true });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.body.classList.remove('zen');
+      $('#modal').classList.remove('open');
+    }
+  });
+
+  // React to state changes
+  A.on(type => {
+    if (['chain', 'level', 'reset', 'finish', 'rosette'].includes(type)) {
+      renderStory();
+      updateActiveChapter();
+    }
+    if (['chain', 'finish', 'rosette', 'view', 'asm', 'cam', 'mode', 'reset', 'select'].includes(type)) {
+      renderStudioPanel();
+      renderDock();
+      renderInfoCard();
+    }
+  });
+
+  if (new URLSearchParams(location.search).has("studio")) A.setMode("studio");
+  syncUI();
+  updateActiveChapter();
+})();
+</script>
+
+<!-- THREE.JS 3D SCENE -->
+<script type="module" src="/living.bundle.js"></script>
+</body>
+</html>
